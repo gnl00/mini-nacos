@@ -110,7 +110,8 @@ public class ConfigsController {
                                         @RequestParam("ns") String ns) {
         String appKey = getAppKey(app, env, ns);
         log.info("config version poll {}", appKey);
-        DeferredResult<Long> deferredResult = new DeferredResult<>();
+        // 对 DeferredResult 设置超时的默认值
+        DeferredResult<Long> deferredResult = new DeferredResult<>(10000L, -1L);
         deferredResult.onError(e -> {
             log.error("[ConfigsController] asyncDeferredResult error", e);
             appKeyDeferredResult.remove(appKey);
