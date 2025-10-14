@@ -73,7 +73,7 @@ public class ConfigsController {
         // 查询或更新配置, 并更新版本号
         List<Configs> configs = params.entrySet().stream().map(e ->
                 Configs.builder()
-                        .app( app)
+                        .app(app)
                         .env(env)
                         .ns(ns)
                         .pkey(e.getKey())
@@ -110,15 +110,18 @@ public class ConfigsController {
                                         @RequestParam("ns") String ns) {
         String appKey = getAppKey(app, env, ns);
         log.info("config version poll {}", appKey);
+
         // 对 DeferredResult 设置超时的默认值
         DeferredResult<Long> deferredResult = new DeferredResult<>(10000L, -1L);
+        appKeyDeferredResult.add(appKey, deferredResult);
+
+        deferredResult.onCompletion(() -> appKeyDeferredResult.remove(appKey));
+        deferredResult.onTimeout(() -> appKeyDeferredResult.remove(appKey));
         deferredResult.onError(e -> {
             log.error("[ConfigsController] asyncDeferredResult error", e);
             appKeyDeferredResult.remove(appKey);
         });
-        deferredResult.onTimeout(() -> appKeyDeferredResult.remove(appKey));
-        deferredResult.onCompletion(() -> appKeyDeferredResult.remove(appKey));
-        appKeyDeferredResult.add(appKey, deferredResult);
+
         return deferredResult;
     }
 
